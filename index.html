@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Colour Contrast Checker — WCAG AA and AAA</title>
+<meta name="description" content="Check text and background colours against WCAG 2 AA and AAA, get the nearest passing colour, test a whole palette at once and preview colour blindness. Free and offline.">
+<link rel="stylesheet" href="styles.css"></head>
+<body>
+<header class="top"><h1>Colour Contrast Checker</h1><p>Readable colours for everyone, checked against WCAG 2</p></header>
+<main>
+<section class="card">
+  <div class="row">
+    <label class="field">Text colour<span class="pick"><input type="color" id="fgPick" aria-label="Pick text colour"><input id="fg" value="#1e9fe6"></span></label>
+    <button id="swap" type="button" aria-label="Swap colours">⇄</button>
+    <label class="field">Background<span class="pick"><input type="color" id="bgPick" aria-label="Pick background colour"><input id="bg" value="#ffffff"></span></label>
+  </div>
+  <p class="error" id="err" hidden></p>
+  <div class="sample" id="sample"><div class="big">Book your car service today</div><div>Regular text: open Saturday to Thursday, 8 AM to 8 PM. مرحبا · സ്വാഗതം</div><span class="btn">Button</span></div>
+  <div class="ratio" id="ratio" aria-live="polite"></div>
+  <div class="grades" id="grades"></div>
+  <p id="sug"></p>
+</section>
+<section class="card"><h2>How it looks with colour blindness</h2><div class="sim" id="sim"></div></section>
+<section class="card">
+  <h2>Palette matrix</h2>
+  <label class="field">Colours (comma or new line)<textarea id="palette">#0b1f33, #1e9fe6, #74d3f4, #ffffff, #f5a623</textarea></label>
+  <div style="overflow:auto"><table class="m" id="matrix"></table></div>
+  <p class="note">Each cell is text (row) on background (column). AA = 4.5, AA large / UI = 3, AAA = 7.</p>
+</section>
+</main>
+<footer class="note">Built by Faijas Thacharakkal · <a href="https://github.com/itsmefaijas/color-contrast-checker">Source on GitHub</a> · MIT</footer>
+<script src="contrast.js"></script><script src="app.js"></script>
+</body></html>
