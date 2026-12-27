@@ -100,3 +100,10 @@ footer a{color:var(--blue);font-weight:600}
 .sim{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.5rem}.sim div{padding:.7rem;border-radius:.4rem;font-size:.85rem}
 table.m{border-collapse:collapse;font-size:.8rem}table.m td,table.m th{padding:.35rem .5rem;text-align:center;border:1px solid rgba(127,127,127,.25)}
 textarea{width:100%;min-height:3rem}
+
+/* v3 features */
+.scale { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: .4rem; }
+.scale .sw { display: flex; flex-direction: column; align-items: flex-start; gap: .1rem; padding: .5rem .6rem; border-radius: var(--r-sm); border: 1px solid var(--line); text-align: left; }
+.scale .sw small { font-size: .75rem; opacity: .9; }
+.pairs { list-style: none; padding: 0; display: grid; gap: .3rem; }
+.pairs li { padding: .45rem .7rem; border-radius: 8px; border: 1px solid var(--line); font-weight: 600; }

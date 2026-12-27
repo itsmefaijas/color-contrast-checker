@@ -68,5 +68,32 @@
     var M = CVD[type]; if (!M) return c;
     return { r: gam(M[0][0] * r + M[0][1] * g + M[0][2] * b), g: gam(M[1][0] * r + M[1][1] * g + M[1][2] * b), b: gam(M[2][0] * r + M[2][1] * g + M[2][2] * b), a: 1 };
   }
-  return { parse: parse, hex: hex, hslToRgb: hslToRgb, rgbToHsl: rgbToHsl, over: over, lum: lum, ratio: ratio, grade: grade, suggest: suggest, simulate: simulate };
+
+  /** APCA (the contrast method drafted for WCAG 3), version 0.0.98G-4g. Returns Lc: about 75+ for body text, 60+ for large text, 45+ for big headings. */
+  function apca(text, back) {
+    var t = text.a < 1 ? over(text, back) : text;
+    function y(c) { var f = function (v) { return Math.pow(v / 255, 2.4); }; return 0.2126729 * f(c.r) + 0.7151522 * f(c.g) + 0.0721750 * f(c.b); }
+    function clampY(v) { return v > 0.022 ? v : v + Math.pow(0.022 - v, 1.414); }
+    var yt = clampY(y(t)), yb = clampY(y(back)), sapc, out;
+    if (Math.abs(yb - yt) < 0.0005) return 0;
+    if (yb > yt) { sapc = (Math.pow(yb, 0.56) - Math.pow(yt, 0.57)) * 1.14; out = sapc < 0.1 ? 0 : sapc - 0.027; }
+    else { sapc = (Math.pow(yb, 0.65) - Math.pow(yt, 0.62)) * 1.14; out = sapc > -0.1 ? 0 : sapc + 0.027; }
+    return Math.round(out * 1000) / 10;
+  }
+  function apcaLevel(lc) { var a = Math.abs(lc); return a >= 90 ? 'Best for body text' : a >= 75 ? 'Good for body text' : a >= 60 ? 'Large or bold text only' : a >= 45 ? 'Headings and large text only' : a >= 30 ? 'Placeholder text and icons only' : 'Too low for text'; }
+  /** Tints and shades 50–900 of a colour, each with its ratio on white and on black. */
+  function scale(c) {
+    var hsl = rgbToHsl(c), steps = { 50: 96, 100: 90, 200: 80, 300: 70, 400: 60, 500: 50, 600: 42, 700: 34, 800: 26, 900: 18 }, W = { r: 255, g: 255, b: 255, a: 1 }, B = { r: 0, g: 0, b: 0, a: 1 };
+    return Object.keys(steps).map(function (k) { var col = hslToRgb(hsl.h, hsl.s, steps[k]); return { step: Number(k), color: hex(col), onWhite: Math.round(ratio(col, W) * 100) / 100, onBlack: Math.round(ratio(col, B) * 100) / 100 }; });
+  }
+  /** Every text/background pair in a palette that reaches the target ratio, best first. */
+  function passingPairs(list, target) {
+    var out = [];
+    list.forEach(function (a) { list.forEach(function (b) { if (a === b) return; var r = ratio(a, b); if (r >= target) out.push({ text: hex(a), background: hex(b), ratio: Math.round(r * 100) / 100 }); }); });
+    return out.sort(function (x, y) { return y.ratio - x.ratio; });
+  }
+  /** WCAG "large text": at least 24px, or 18.66px (14pt) when bold. */
+  function isLarge(px, bold) { return px >= 24 || (bold && px >= 18.66); }
+
+  return { apca: apca, apcaLevel: apcaLevel, scale: scale, passingPairs: passingPairs, isLarge: isLarge, parse: parse, hex: hex, hslToRgb: hslToRgb, rgbToHsl: rgbToHsl, over: over, lum: lum, ratio: ratio, grade: grade, suggest: suggest, simulate: simulate };
 });

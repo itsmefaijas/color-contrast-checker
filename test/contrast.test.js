@@ -33,3 +33,22 @@ test('cvd simulation', () => {
   const g = C.simulate(C.parse('#ff0000'), 'achromatopsia'); assert.ok(g.r === g.g && g.g === g.b);
   const p = C.simulate(C.parse('#ff0000'), 'deuteranopia'); assert.notEqual(C.hex(p), '#ff0000');
 });
+
+test('APCA values match the published examples', () => {
+  const lc = (t, b) => C.apca(C.parse(t), C.parse(b));
+  assert.equal(lc('#000000', '#ffffff'), 106);
+  assert.equal(lc('#ffffff', '#000000'), -107.9);
+  assert.equal(lc('#888888', '#ffffff'), 63.1);
+  assert.equal(lc('#ffffff', '#888888'), -68.5);
+  assert.equal(lc('#777', '#777'), 0);
+  assert.equal(C.apcaLevel(80), 'Good for body text'); assert.equal(C.apcaLevel(-50), 'Headings and large text only');
+});
+
+test('scale, passing pairs, large text', () => {
+  const s = C.scale(C.parse('#1e9fe6'));
+  assert.deepEqual(s.map(x => x.step), [50, 100, 200, 300, 400, 500, 600, 700, 800, 900]);
+  assert.ok(s[0].onWhite < s[9].onWhite && s[0].onBlack > s[9].onBlack);
+  const p = C.passingPairs(['#000000', '#ffffff', '#777777'].map(C.parse), 4.5);
+  assert.deepEqual(p.map(x => x.text + '/' + x.background), ['#000000/#ffffff', '#ffffff/#000000', '#000000/#777777', '#777777/#000000']);
+  assert.ok(C.isLarge(24, false)); assert.ok(C.isLarge(19, true)); assert.ok(!C.isLarge(18, true)); assert.ok(!C.isLarge(20, false));
+});

@@ -10,8 +10,12 @@
     var fgSolid = fg.a < 1 ? C.over(fg, bg) : fg;
     $('fgPick').value = C.hex(fgSolid); $('bgPick').value = C.hex(bg);
     $('sample').style.color = C.hex(fgSolid); $('sample').style.background = C.hex(bg);
-    var r = C.ratio(fg, bg), g = C.grade(r);
-    $('ratio').textContent = (Math.floor(r * 100) / 100).toFixed(2) + ' : 1';
+    var r = C.ratio(fg, bg), g = C.grade(r), px = Number($('px').value) || 18, bold = $('boldSample').checked, large = C.isLarge(px, bold);
+    $('sample').style.fontSize = px + 'px'; $('sample').style.fontWeight = bold ? '700' : '400';
+    $('large').textContent = large ? 'At this size this counts as large text: 3:1 is enough for AA.' : 'At this size this is normal text: AA needs 4.5:1.';
+    $('ratio').textContent = (Math.floor(r * 100) / 100).toFixed(2) + ' : 1' + ((large ? g.aaLarge : g.aaNormal) ? ' · passes AA at this size' : ' · fails AA at this size');
+    var lc = C.apca(fgSolid, bg); $('apca').textContent = 'APCA (draft for WCAG 3): Lc ' + lc + ' · ' + C.apcaLevel(lc) + '.';
+    drawScale(fgSolid);
     var gb = $('grades'); gb.textContent = '';
     [['AA normal text', g.aaNormal], ['AA large text', g.aaLarge], ['AAA normal text', g.aaaNormal], ['AAA large text', g.aaaLarge], ['Icons & UI (3:1)', g.nonText]].forEach(function (x) { gb.appendChild(el('div', x[1] ? 'pass' : 'fail', (x[1] ? '✔ ' : '✘ ') + x[0])); });
     var sug = $('sug'); sug.textContent = '';
@@ -21,7 +25,9 @@
         sug.appendChild(document.createTextNode('Closest text colour that passes AA: '));
         var b = el('button', null, s.color + ' (' + s.ratio.toFixed(2) + ':1)'); b.type = 'button'; b.onclick = function () { $('fg').value = s.color; render(); }; sug.appendChild(b);
         if (s7) { sug.appendChild(document.createTextNode(' AAA: ')); var b7 = el('button', null, s7.color); b7.type = 'button'; b7.onclick = function () { $('fg').value = s7.color; render(); }; sug.appendChild(b7); }
-      } else sug.textContent = 'No shade of this hue passes on this background; try a darker or lighter background.';
+      } else sug.textContent = 'No shade of this hue passes on this background.';
+      var sb = C.suggest(bg, fgSolid, 4.5);
+      if (sb) { sug.appendChild(document.createTextNode(' Or change the background to: ')); var bb = el('button', null, sb.color); bb.type = 'button'; bb.onclick = function () { $('bg').value = sb.color; render(); }; sug.appendChild(bb); }
     }
     var sim = $('sim'); sim.textContent = '';
     [['Normal vision', null], ['Protanopia (red-blind)', 'protanopia'], ['Deuteranopia (green-blind)', 'deuteranopia'], ['Tritanopia (blue-blind)', 'tritanopia'], ['Achromatopsia (no colour)', 'achromatopsia']].forEach(function (x) {
@@ -30,6 +36,15 @@
     });
     try { history.replaceState(null, '', '?fg=' + C.hex(fgSolid).slice(1) + '&bg=' + C.hex(bg).slice(1)); } catch (e) {}
   }
+  function drawScale(c) {
+    var box = $('scale'); box.textContent = '';
+    C.scale(c).forEach(function (x) {
+      var b = el('button', 'sw'); b.type = 'button'; b.style.background = x.color; b.style.color = x.onWhite > x.onBlack ? '#fff' : '#000';
+      b.appendChild(el('strong', null, x.step)); b.appendChild(el('span', null, x.color)); b.appendChild(el('small', null, '⬜ ' + x.onWhite + ' · ⬛ ' + x.onBlack));
+      b.onclick = function () { $('fg').value = x.color; render(); }; box.appendChild(b);
+    });
+  }
+  var pairs = [];
   function matrix() {
     var cols = $('palette').value.split(/[\n,;]+/).map(function (s) { return s.trim(); }).filter(Boolean).map(function (s) { return { s: s, c: C.parse(s) }; }).filter(function (x) { return x.c; }).slice(0, 12);
     var t = $('matrix'); t.textContent = '';
@@ -44,7 +59,20 @@
       });
       t.appendChild(tr);
     });
+    pairs = C.passingPairs(cols.map(function (x) { return x.c; }), 4.5); var ul = $('pairs'); ul.textContent = '';
+    if (!pairs.length) ul.appendChild(el('li', null, 'No pair in this palette reaches 4.5:1. Add a very dark or very light colour.'));
+    pairs.forEach(function (p) { var li = el('li', null, p.text + ' on ' + p.background + ' · ' + p.ratio + ':1'); li.style.color = p.text; li.style.background = p.background; ul.appendChild(li); });
   }
+  $('copyPairs').onclick = function () {
+    var css = pairs.map(function (p, i) { return '.pair-' + (i + 1) + ' { color: ' + p.text + '; background: ' + p.background + '; } /* ' + p.ratio + ':1 */'; }).join('\n');
+    if (navigator.clipboard) navigator.clipboard.writeText(css);
+  };
+  if (window.EyeDropper) {
+    $('pickScreen').hidden = false; var target = 'fg';
+    $('pickScreen').onclick = function () { new window.EyeDropper().open().then(function (r) { $(target).value = r.sRGBHex; target = target === 'fg' ? 'bg' : 'fg'; $('pickScreen').textContent = 'Pick ' + (target === 'fg' ? 'text' : 'background') + ' from screen'; render(); }).catch(function () {}); };
+    $('pickScreen').textContent = 'Pick text from screen';
+  }
+  ['px', 'boldSample'].forEach(function (k) { $(k).addEventListener('input', render); $(k).addEventListener('change', render); });
   ['fg', 'bg'].forEach(function (k) { $(k).addEventListener('input', render); $(k + 'Pick').addEventListener('input', function () { $(k).value = $(k + 'Pick').value; render(); }); });
   $('swap').onclick = function () { var t = $('fg').value; $('fg').value = $('bg').value; $('bg').value = t; render(); };
   $('palette').addEventListener('input', matrix);

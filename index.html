@@ -19,13 +19,21 @@
   <div class="row">
     <label class="field">Text colour<span class="pick"><input type="color" id="fgPick" aria-label="Pick text colour"><input id="fg" value="#1e9fe6"></span></label>
     <button id="swap" type="button" aria-label="Swap colours">⇄</button>
+    <button id="pickScreen" type="button" hidden>Pick from screen</button>
     <label class="field">Background<span class="pick"><input type="color" id="bgPick" aria-label="Pick background colour"><input id="bg" value="#ffffff"></span></label>
   </div>
   <p class="error" id="err" hidden></p>
   <div class="sample" id="sample"><div class="big">Book your car service today</div><div>Regular text: open Saturday to Thursday, 8 AM to 8 PM. مرحبا · സ്വാഗതം</div><span class="btn">Button</span></div>
+  <div class="row"><label class="field">Sample text size (px)<input id="px" type="number" min="10" max="72" value="18"></label><label class="field"><span><input id="boldSample" type="checkbox"> Bold</span></label><span class="note" id="large"></span></div>
   <div class="ratio" id="ratio" aria-live="polite"></div>
+  <p class="note" id="apca"></p>
   <div class="grades" id="grades"></div>
   <p id="sug"></p>
+</section>
+<section class="card">
+  <h2>Shades of the text colour</h2>
+  <p class="note">Click a shade to use it. Numbers show the ratio on white and on black.</p>
+  <div class="scale" id="scale"></div>
 </section>
 <section class="card"><h2>How it looks with colour blindness</h2><div class="sim" id="sim"></div></section>
 <section class="card">
@@ -33,6 +41,9 @@
   <label class="field">Colours (comma or new line)<textarea id="palette">#0b1f33, #1e9fe6, #74d3f4, #ffffff, #f5a623</textarea></label>
   <div style="overflow:auto"><table class="m" id="matrix"></table></div>
   <p class="note">Each cell is text (row) on background (column). AA = 4.5, AA large / UI = 3, AAA = 7.</p>
+  <h3>Pairs you can use for body text (AA)</h3>
+  <ul class="pairs" id="pairs"></ul>
+  <button id="copyPairs" type="button">Copy as CSS</button>
 </section>
 </main>
 <footer class="note">Built by Faijas Thacharakkal · <a href="https://github.com/itsmefaijas/color-contrast-checker">Source on GitHub</a> · MIT · <a href="https://github.com/itsmefaijas">More projects</a></footer>
